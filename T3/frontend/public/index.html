@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Pixel Chat</title>
+    <!-- 引入像素字体 -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
+    
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        
+        /* 全局像素风格基础 */
+        body { 
+            font-family: 'VT323', monospace; 
+            background: #e0e0e0; /* 复古灰背景 */
+            height: 100vh; 
+            display: flex; 
+            flex-direction: column; 
+            font-size: 20px; /* 像素字体通常需要大一点 */
+            color: #000;
+        }
+        
+        /* 通用像素按钮 */
+        button { 
+            width: 100%; 
+            padding: 10px; 
+            background: #fff; 
+            color: #000; 
+            border: 2px solid #000; 
+            border-radius: 0; /* 核心：去圆角 */
+            font-family: 'VT323', monospace;
+            font-size: 22px; 
+            text-transform: uppercase;
+            cursor: pointer;
+            box-shadow: 4px 4px 0px #000; /* 硬阴影 */
+            transition: all 0.1s;
+            position: relative;
+        }
+        
+        button:active { 
+            transform: translate(2px, 2px);
+            box-shadow: 2px 2px 0px #000;
+        }
+
+        /* 通用输入框 */
+        input { 
+            width: 100%; 
+            padding: 12px; 
+            border: 2px solid #000; 
+            border-radius: 0; 
+            font-family: 'VT323', monospace;
+            font-size: 20px; 
+            background: #fff;
+            box-shadow: inset 2px 2px 0px #ccc;
+            outline: none;
+        }
+        input:focus { background: #f0f8ff; }
+
+        /* === 登录页 === */
+        #login-screen { 
+            display: flex; 
+            flex-direction: column; 
+            justify-content: center; 
+            align-items: center; /* 居中对齐 */
+            padding: 20px; 
+            height: 100%; 
+            background: #6b8cff; /* 复古蓝背景 */
+            background-image: 
+                linear-gradient(45deg, #000 25%, transparent 25%, transparent 75%, #000 75%, #000), 
+                linear-gradient(45deg, #000 25%, transparent 25%, transparent 75%, #000 75%, #000);
+            background-size: 4px 4px;
+            background-position: 0 0, 2px 2px;
+            background-color: #7c9eff;
+            opacity: 1;
+        }
+        
+        /* 登录框容器 */
+        .login-box {
+            background: #fff;
+            border: 4px solid #000;
+            padding: 30px 20px;
+            box-shadow: 8px 8px 0px #000;
+            width: 100%;
+            max-width: 400px;
+        }
+
+        .login-box h1 {
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 48px;
+            text-shadow: 3px 3px 0px #ccc;
+            line-height: 1;
+        }
+
+        .input-group { margin-bottom: 20px; }
+
+        /* === Ghost Animation CSS === */
+        #ghost {
+            position: relative;
+            transform: scale(0.6); /* 缩小一点以适应屏幕 */
+            margin-bottom: 20px;
+        }
+
+        #red {
+            animation: upNDown infinite 0.5s;
+            position: relative;
+            width: 140px;
+            height: 140px;
+            display: grid;
+            grid-template-columns: repeat(14, 1fr);
+            grid-template-rows: repeat(14, 1fr);
+            grid-column-gap: 0px;
+            grid-row-gap: 0px;
+            grid-template-areas:
+                "a1  a2  a3  a4  a5  top0  top0  top0  top0  a10 a11 a12 a13 a14"
+                "b1  b2  b3  top1 top1 top1 top1 top1 top1 top1 top1 b12 b13 b14"
+                "c1 c2 top2 top2 top2 top2 top2 top2 top2 top2 top2 top2 c13 c14"
+                "d1 top3 top3 top3 top3 top3 top3 top3 top3 top3 top3 top3 top3 d14"
+                "e1 top3 top3 top3 top3 top3 top3 top3 top3 top3 top3 top3 top3 e14"
+                "f1 top3 top3 top3 top3 top3 top3 top3 top3 top3 top3 top3 top3 f14"
+                "top4 top4 top4 top4 top4 top4 top4 top4 top4 top4 top4 top4 top4 top4"
+                "top4 top4 top4 top4 top4 top4 top4 top4 top4 top4 top4 top4 top4 top4"
+                "top4 top4 top4 top4 top4 top4 top4 top4 top4 top4 top4 top4 top4 top4"
+                "top4 top4 top4 top4 top4 top4 top4 top4 top4 top4 top4 top4 top4 top4"
+                "top4 top4 top4 top4 top4 top4 top4 top4 top4 top4 top4 top4 top4 top4"
+                "top4 top4 top4 top4 top4 top4 top4 top4 top4 top4 top4 top4 top4 top4"
+                "st0 st0 an4 st1 an7 st2 an10 an10 st3 an13 st4 an16 st5 st5"
+                "an1 an2 an3 an5 an6 an8 an9 an9 an11 an12 an14 an15 an17 an18";
+        }
+
+        @keyframes upNDown {
+            0%, 49% { transform: translateY(0px); }
+            50%, 100% { transform: translateY(-10px); }
+        }
+
+        #top0, #top1, #top2, #top3, #top4, #st0, #st1, #st2, #st3, #st4, #st5 {
+            background-color: red;
+        }
+        #top0 { grid-area: top0; }
+        #top1 { grid-area: top1; }
+        #top2 { grid-area: top2; }
+        #top3 { grid-area: top3; }
+        #top4 { grid-area: top4; }
+        #st0 { grid-area: st0; }
+        #st1 { grid-area: st1; }
+        #st2 { grid-area: st2; }
+        #st3 { grid-area: st3; }
+        #st4 { grid-area: st4; }
+        #st5 { grid-area: st5; }
+
+        #an1 { grid-area: an1; animation: flicker0 infinite 0.5s; }
+        #an18 { grid-area: an18; animation: flicker0 infinite 0.5s; }
+        #an2 { grid-area: an2; animation: flicker1 infinite 0.5s; }
+        #an17 { grid-area: an17; animation: flicker1 infinite 0.5s; }
+        #an3 { grid-area: an3; animation: flicker1 infinite 0.5s; }
+        #an16 { grid-area: an16; animation: flicker1 infinite 0.5s; }
+        #an4 { grid-area: an4; animation: flicker1 infinite 0.5s; }
+        #an15 { grid-area: an15; animation: flicker1 infinite 0.5s; }
+        #an6 { grid-area: an6; animation: flicker0 infinite 0.5s; }
+        #an12 { grid-area: an12; animation: flicker0 infinite 0.5s; }
+        #an7 { grid-area: an7; animation: flicker0 infinite 0.5s; }
+        #an13 { grid-area: an13; animation: flicker0 infinite 0.5s; }
+        #an9 { grid-area: an9; animation: flicker1 infinite 0.5s; }
+        #an10 { grid-area: an10; animation: flicker1 infinite 0.5s; }
+        #an8 { grid-area: an8; animation: flicker0 infinite 0.5s; }
+        #an11 { grid-area: an11; animation: flicker0 infinite 0.5s; }
+
+        @keyframes flicker0 {
+            0%, 49% { background-color: red; }
+            50%, 100% { background-color: transparent; }
+        }
+
+        @keyframes flicker1 {
+            0%, 49% { background-color: transparent; }
+            50%, 100% { background-color: red; }
+        }
+
+        #eye, #eye1 {
+            width: 40px; height: 50px; position: absolute; top: 30px;
+        }
+        #eye { left: 10px; }
+        #eye1 { right: 30px; }
+
+        #eye::before, #eye1::before {
+            content: ""; background-color: white; width: 20px; height: 50px; transform: translateX(10px); display: block; position: absolute;
+        }
+        #eye::after, #eye1::after {
+            content: ""; background-color: white; width: 40px; height: 30px; transform: translateY(10px); display: block; position: absolute;
+        }
+
+        #pupil, #pupil1 {
+            width: 20px; height: 20px; background-color: blue; position: absolute; top: 50px; z-index: 1; animation: eyesMovement infinite 3s;
+        }
+        #pupil { left: 10px; }
+        #pupil1 { right: 50px; }
+
+        @keyframes eyesMovement {
+            0%, 49% { transform: translateX(0px); }
+            50%, 99% { transform: translateX(10px); }
+            100% { transform: translateX(0px); }
+        }
+
+        #shadow {
+            background-color: black; width: 140px; height: 140px; position: absolute; border-radius: 50%; transform: rotateX(80deg); filter: blur(20px); top: 80%; animation: shadowMovement infinite 0.5s;
+        }
+
+        @keyframes shadowMovement {
+            0%, 49% { opacity: 0.5; }
+            50%, 100% { opacity: 0.2; }
+        }
+        
+        /* === 聊天页 === */
+        #chat-screen { display: none; flex-direction: column; height: 100%; background: #e0e0e0; }
+        
+        header { 
+            padding: 12px 15px; 
+            background: #fff; 
+            border-bottom: 4px solid #000; 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+        }
+        
+        .room-info h2 { font-size: 24px; font-weight: normal; }
+        .room-info p { font-size: 16px; color: #666; margin-top: -4px; }
+        
+        .action-btn { 
+            font-size: 16px; 
+            padding: 4px 8px; 
+            background: #eee; 
+            box-shadow: 2px 2px 0 #000; 
+            width: auto;
+            margin-left: 8px;
+        }
+
+        #messages { 
+            flex: 1; 
+            overflow-y: auto; 
+            padding: 15px; 
+            display: flex; 
+            flex-direction: column; 
+            gap: 15px; 
+            background-color: #c3c3c3;
+            /* 棋盘格背景纹理 */
+            background-image: linear-gradient(45deg, #bbb 25%, transparent 25%, transparent 75%, #bbb 75%, #bbb), linear-gradient(45deg, #bbb 25%, transparent 25%, transparent 75%, #bbb 75%, #bbb);
+            background-size: 20px 20px;
+            background-position: 0 0, 10px 10px;
+        }
+        
+        #loading-history { text-align: center; font-size: 16px; color: #000; padding: 5px; background: #fff; border: 2px solid #000; display: none; width: fit-content; margin: 0 auto; }
+
+        /* 消息气泡 - 像素版 */
+        .message { 
+            max-width: 85%; 
+            padding: 10px 12px; 
+            border: 2px solid #000; 
+            border-radius: 0; 
+            font-size: 20px; 
+            line-height: 1.2; 
+            position: relative; 
+            word-wrap: break-word; 
+            box-shadow: 4px 4px 0 rgba(0,0,0,0.2); 
+        }
+        
+        .message.own { 
+            align-self: flex-end; 
+            background: #fffbe6; /* 暖色 */
+            box-shadow: -4px 4px 0 rgba(0,0,0,0.2); /* 阴影在左边 */
+        }
+        .message.own::after {
+            content: ''; position: absolute; right: -8px; top: 10px; width: 0; height: 0;
+            border-top: 8px solid transparent; border-bottom: 8px solid transparent; border-left: 8px solid #000;
+        }
+        
+        .message.other { 
+            align-self: flex-start; 
+            background: #fff; 
+        }
+        .message.other::after {
+            content: ''; position: absolute; left: -8px; top: 10px; width: 0; height: 0;
+            border-top: 8px solid transparent; border-bottom: 8px solid transparent; border-right: 8px solid #000;
+        }
+
+        .message .meta { font-size: 14px; color: #666; margin-top: 6px; text-align: right; border-top: 1px dashed #999; padding-top: 2px;}
+        .message img, .message audio, .message video { max-width: 100%; border: 2px solid #000; margin-top: 5px; display: block; background: #000;}
+
+        footer { 
+            padding: 10px; 
+            background: #fff; 
+            border-top: 4px solid #000; 
+            display: flex; 
+            gap: 10px; 
+            align-items: center; 
+        }
+        
+        .btn-icon { 
+            width: 44px; 
+            height: 44px; 
+            border: 2px solid #000;
+            border-radius: 0; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            background: #eee; 
+            font-size: 24px; 
+            cursor: pointer; 
+            box-shadow: 2px 2px 0 #000;
+        }
+        .btn-icon:active { transform: translate(2px, 2px); box-shadow: none; }
+        
+        #input-msg { 
+            flex: 1; 
+            border-radius: 0; 
+            border: 2px solid #000; 
+            background: #fff; 
+            box-shadow: inset 2px 2px 0 #ccc;
+            height: 44px;
+        }
+        
+        #btn-send { 
+            width: auto; 
+            padding: 0 20px; 
+            height: 44px;
+            background: #000; 
+            color: #fff; 
+            border: 2px solid #fff;
+            outline: 2px solid #000;
+            box-shadow: 4px 4px 0 #999;
+        }
+        #btn-send:active { transform: translate(2px, 2px); box-shadow: 2px 2px 0 #999; }
+
+        .system-msg { 
+            align-self: center; 
+            font-size: 16px; 
+            color: #000; 
+            background: #fff; 
+            border: 1px dashed #000;
+            padding: 4px 12px; 
+            border-radius: 0; 
+            margin: 8px 0; 
+        }
+
+        /* 功能面板弹窗 */
+        #panel {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; 
+            background: rgba(0,0,0,0.7); z-index: 100; justify-content: center; align-items: center;
+            backdrop-filter: grayscale(100%) contrast(120%); /* 复古滤镜 */
+        }
+        .panel-content {
+            background: #fff; 
+            width: 90%; 
+            max-width: 320px; 
+            border: 4px solid #000; 
+            padding: 0;
+            box-shadow: 10px 10px 0 #000;
+            display: flex; flex-direction: column;
+        }
+        .panel-content h3 { 
+            background: #000; 
+            color: #fff; 
+            padding: 10px; 
+            text-align: center; 
+            font-size: 24px;
+            border-bottom: 4px solid #000;
+        }
+        .panel-btn { 
+            margin: 10px; 
+            width: auto; 
+            background: #fff; 
+            border: 2px solid #000; 
+            box-shadow: 4px 4px 0 #ccc;
+            font-size: 18px;
+        }
+        .close-btn { 
+            background: #ff5555; 
+            color: white; 
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 登录界面 -->
+    <div id="login-screen">
+        
+        <!-- Ghost 装饰 -->
+        <div id="ghost">
+            <div id="red">
+                <div id="pupil"></div>
+                <div id="pupil1"></div>
+                <div id="eye"></div>
+                <div id="eye1"></div>
+                <div id="top0"></div>
+                <div id="top1"></div>
+                <div id="top2"></div>
+                <div id="top3"></div>
+                <div id="top4"></div>
+                <div id="st0"></div>
+                <div id="st1"></div>
+                <div id="st2"></div>
+                <div id="st3"></div>
+                <div id="st4"></div>
+                <div id="st5"></div>
+                <div id="an1"></div>
+                <div id="an2"></div>
+                <div id="an3"></div>
+                <div id="an4"></div>
+                <div id="an5"></div>
+                <div id="an6"></div>
+                <div id="an7"></div>
+                <div id="an8"></div>
+                <div id="an9"></div>
+                <div id="an10"></div>
+                <div id="an11"></div>
+                <div id="an12"></div>
+                <div id="an13"></div>
+                <div id="an14"></div>
+                <div id="an15"></div>
+                <div id="an16"></div>
+                <div id="an17"></div>
+                <div id="an18"></div>
+            </div>
+            <div id="shadow"></div>
+        </div>
+
+        <div class="login-box">
+            <h1>CHATTING</h1>
+            <div class="input-group">
+                <label style="display:block; margin-bottom:5px;">NICKNAME:</label>
+                <input type="text" id="user-id" placeholder="USER ID">
+            </div>
+            <div class="input-group">
+                <label style="display:block; margin-bottom:5px;">CHANNEL:</label>
+                <input type="text" id="room-id" placeholder="ROOM" value="default">
+            </div>
+            <button onclick="app.login()">START GAME</button>
+            <p style="text-align: center; margin-top: 15px; font-size: 14px; color: #666;">INSERT COIN TO START</p>
+        </div>
+    </div>
+
+    <!-- 聊天界面 -->
+    <div id="chat-screen">
+        <header>
+            <div class="room-info">
+                <h2 id="header-room">ROOM: default</h2>
+                <p id="header-user">P1: --</p>
+            </div>
+            <div style="display: flex;">
+                <button class="action-btn" onclick="document.getElementById('panel').style.display='flex'">MENU</button>
+                <button class="action-btn" style="background: #ff5555; color: white;" onclick="app.logout()">EXIT</button>
+            </div>
+        </header>
+
+        <div id="messages">
+            <div id="loading-history">LOADING...</div>
+            <!-- 消息列表 -->
+        </div>
+
+        <footer>
+            <div class="btn-icon" onclick="app.pickFile('audio')" title="发送音频">🎤</div>
+            <div class="btn-icon" onclick="app.pickFile('video')" title="发送视频">📷</div>
+            <input type="text" id="input-msg" placeholder="INSERT TEXT...">
+            <button id="btn-send" onclick="app.sendMessage()">SEND</button>
+        </footer>
+    </div>
+
+    <!-- 原生功能面板 -->
+    <div id="panel">
+        <div class="panel-content">
+            <h3>SYSTEM MENU</h3>
+            <button class="panel-btn" onclick="app.showDeviceInfo()">DEVICE INFO</button>
+            <button class="panel-btn" onclick="app.requestPermissions()">PERMISSIONS</button>
+            <button class="panel-btn" onclick="app.testNotification()">TEST NOTIFY</button>
+            <button class="panel-btn close-btn" onclick="document.getElementById('panel').style.display='none'">CLOSE</button>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

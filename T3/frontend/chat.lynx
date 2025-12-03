@@ -1,0 +1,266 @@
+<template>
+  <view class="container">
+    <!-- 登录界面 -->
+    <view class="login-container" v-if="!isLoggedIn">
+      <text class="title">聊天应用</text>
+      <input 
+        class="input" 
+        v-model="userIdInput" 
+        placeholder="输入用户ID" 
+      />
+      <input 
+        class="input" 
+        v-model="roomIdInput" 
+        placeholder="输入房间ID（可选，默认：default）" 
+      />
+      <button class="login-btn" @click="handleLogin">进入聊天</button>
+    </view>
+
+    <!-- 聊天界面 -->
+    <view class="chat-container" v-if="isLoggedIn">
+      <!-- 头部 -->
+      <view class="header">
+        <view class="header-info">
+          <text class="room-name">房间: {{ currentRoom }}</text>
+          <text class="user-info">用户: {{ userId }}</text>
+        </view>
+        <button class="back-btn" @click="handleLogout">退出</button>
+      </view>
+
+      <!-- 消息列表 -->
+      <scroll-view 
+        class="messages-container" 
+        scroll-y="true"
+        @scrolltoupper="loadMoreMessages"
+      >
+        <view class="loading-more" v-if="loadingMore">
+          <text>加载中...</text>
+        </view>
+        <view 
+          class="message-item" 
+          v-for="(msg, index) in messages" 
+          :key="index"
+          :class="{'own-message': msg.userId === userId}"
+        >
+          <view class="message-bubble">
+            <text v-if="msg.type === 'file' && msg.mimeType.startsWith('audio/')">
+              🎵 {{ msg.fileName }}
+            </text>
+            <text v-else-if="msg.type === 'file' && msg.mimeType.startsWith('video/')">
+              🎬 {{ msg.fileName }}
+            </text>
+            <text v-else-if="msg.type === 'file'">
+              📎 {{ msg.fileName }}
+            </text>
+            <text v-else>{{ msg.content }}</text>
+          </view>
+          <text class="message-info">
+            {{ msg.userId }} • {{ formatTime(msg.timestamp) }}
+          </text>
+        </view>
+      </scroll-view>
+
+      <!-- 输入区域 -->
+      <view class="input-area">
+        <view class="file-buttons">
+          <button class="file-btn audio-btn" @click="pickAudio">音频</button>
+          <button class="file-btn video-btn" @click="pickVideo">视频</button>
+        </view>
+        <view class="input-row">
+          <input 
+            class="message-input" 
+            v-model="messageText" 
+            placeholder="输入消息..." 
+            @confirm="sendMessage"
+          />
+          <button class="send-btn" @click="sendMessage">发送</button>
+        </view>
+      </view>
+    </view>
+  </view>
+</template>
+
+<script>
+// 这个文件会被编译成 JavaScript
+// 实际的逻辑在 main.js 中
+</script>
+
+<style>
+.container {
+  width: 100%;
+  height: 100vh;
+  background-color: #ffffff;
+}
+
+.login-container {
+  padding: 40px 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.title {
+  font-size: 24px;
+  font-weight: bold;
+  margin-bottom: 30px;
+}
+
+.input {
+  width: 100%;
+  padding: 12px;
+  margin: 10px 0;
+  border: 1px solid #cccccc;
+  border-radius: 4px;
+  font-size: 16px;
+}
+
+.login-btn {
+  width: 100%;
+  padding: 12px;
+  background-color: #007AFF;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  font-size: 16px;
+  margin-top: 20px;
+}
+
+.chat-container {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+}
+
+.header {
+  padding: 15px;
+  background-color: #f5f5f5;
+  border-bottom: 1px solid #dddddd;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.header-info {
+  display: flex;
+  flex-direction: column;
+}
+
+.room-name {
+  font-weight: bold;
+  font-size: 16px;
+}
+
+.user-info {
+  font-size: 12px;
+  color: #666666;
+  margin-top: 4px;
+}
+
+.back-btn {
+  padding: 8px 15px;
+  background-color: #ff3b30;
+  color: white;
+  border: none;
+  border-radius: 4px;
+}
+
+.messages-container {
+  flex: 1;
+  padding: 10px;
+  background-color: #ffffff;
+}
+
+.loading-more {
+  text-align: center;
+  padding: 10px;
+  color: #999999;
+}
+
+.message-item {
+  margin-bottom: 10px;
+  display: flex;
+  flex-direction: column;
+}
+
+.message-item.own-message {
+  align-items: flex-end;
+}
+
+.message-item:not(.own-message) {
+  align-items: flex-start;
+}
+
+.message-bubble {
+  max-width: 70%;
+  padding: 10px 15px;
+  border-radius: 18px;
+  word-wrap: break-word;
+}
+
+.own-message .message-bubble {
+  background-color: #007AFF;
+  color: white;
+}
+
+.message-item:not(.own-message) .message-bubble {
+  background-color: #e5e5ea;
+  color: black;
+}
+
+.message-info {
+  font-size: 11px;
+  color: #999999;
+  margin-top: 4px;
+  padding: 0 5px;
+}
+
+.input-area {
+  padding: 10px;
+  background-color: #f5f5f5;
+  border-top: 1px solid #dddddd;
+}
+
+.file-buttons {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.file-btn {
+  flex: 1;
+  padding: 10px;
+  color: white;
+  border: none;
+  border-radius: 4px;
+}
+
+.audio-btn {
+  background-color: #34c759;
+}
+
+.video-btn {
+  background-color: #ff9500;
+}
+
+.input-row {
+  display: flex;
+  gap: 10px;
+}
+
+.message-input {
+  flex: 1;
+  padding: 12px;
+  border: 1px solid #cccccc;
+  border-radius: 4px;
+  font-size: 16px;
+}
+
+.send-btn {
+  padding: 12px 20px;
+  background-color: #007AFF;
+  color: white;
+  border: none;
+  border-radius: 4px;
+}
+</style>
+

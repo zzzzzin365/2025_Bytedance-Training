@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>第一次作业</title>
+  <link rel="stylesheet" href="https://unpkg.com/element-plus/dist/index.css" />
+  <style>
+    :root {
+      --page-bg: #f7f9fc;
+      --card-bg: #ffffff;
+      --primary: #1f7bf2;
+      --accent: #34c759;
+      --muted: #82899a;
+      --border: #e0e6f1;
+      --text: #1f2a44;
+      --title: #0f1b33;
+      --hero-title-offset: 56px;
+      font-family: "Helvetica Neue", "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--page-bg);
+      color: var(--text);
+    }
+
+    img {
+      display: block;
+      max-width: 100%;
+    }
+
+    .page {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 32px 24px 72px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    header.hero {
+      background: transparent;
+      border-radius: 0;
+      padding: 32px;
+      box-shadow: none;
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 32px;
+    }
+
+    .hero-title {
+      grid-column: 1 / -1;
+      text-align: center;
+      font-size: 32px;
+      margin: 0;
+      color: var(--title);
+    }
+
+    .hero-intro h2 {
+      font-size: 28px;
+      margin: 8px 0 16px;
+      color: var(--title);
+    }
+
+    .contact-list {
+      display: grid;
+      /* 解决了不同窗口大小下本部分<span>内元素无法保持在同一行内的不美观问题 */
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px 16px;
+      padding: 0;
+      margin: 0;
+      list-style: none;
+    }
+
+    .contact-list li {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      color: var(--text);
+    }
+
+    .contact-list span {
+      white-space: nowrap; 
+      /* span是行内元素，宽度由内容决定，不会自动换行但会被容器宽度挤压，因此这里使用【禁止换行】 */
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .profile-card {
+      align-self: flex-start;
+      margin-top: var(--hero-title-offset);
+      border-radius: 24px;
+      padding: 16px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .profile-card img {
+      width: 140px;
+      height: 140px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 6px solid rgba(255, 255, 255, 0.7);
+    }
+
+    main {
+      display: grid;
+      gap: 24px;
+    }
+
+    section {
+      background: transparent;
+      border-radius: 0;
+      box-shadow: none;
+      padding: 24px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    section header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
+    }
+
+    section header h2 {
+      font-size: 20px;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--title);
+    }
+
+    .badge {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .edu-table {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      font-size: 15px;
+      color: var(--text);
+    }
+
+    .edu-header-row,
+    .edu-row {
+      display: grid;
+      grid-template-columns: 1fr 1.5fr auto;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .edu-header-row span {
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .edu-row div:last-child {
+      text-align: right;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    article.card {
+      border: none;
+      border-radius: 0;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    article.card h3 {
+      margin: 0;
+      font-size: 17px;
+      color: var(--title);
+    }
+
+    article.card p {
+      margin: 0;
+      font-size: 14px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+
+    .skills-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+    }
+
+    .skill-card {
+      border-radius: 18px;
+      padding: 18px;
+      color: #252121;
+      min-height: 120px;
+    }
+
+  .skill-card.language {
+  background-color: transparent;
+  border: 1px solid #bbbbbb;
+}
+
+.skill-card.software {
+  background-color: transparent;
+  border: 1px solid #bebebe;
+}
+
+    .skill-card h3 {
+      margin: 0 0 8px;
+      font-size: 18px;
+    }
+
+    .skill-card ul {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .demo-collapse .el-collapse-item__header {
+      font-weight: 600;
+      color: var(--title);
+      padding: 0 24px;
+      font-size: 16px;
+    }
+
+    .demo-collapse .el-collapse-item__content {
+      padding: 0 24px 16px;
+      color: var(--text);
+      line-height: 1.6;
+      background: #fafbfd;
+    }
+
+    .demo-collapse .el-collapse-item {
+      border-bottom: 1px solid var(--border);
+    }
+
+    .demo-collapse .el-collapse-item:last-child {
+      border-bottom: none;
+    }
+
+    .portfolio {
+      font-size: 14px;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    .portfolio a {
+      color: var(--primary);
+      text-decoration: none;
+    }
+
+    footer {
+      text-align: center;
+      font-size: 13px;
+      color: var(--muted);
+      padding-bottom: 32px;
+    }
+
+    @media (max-width: 920px) {
+      header.hero {
+        grid-template-columns: 1fr;
+      }
+
+      .hero-title {
+        font-size: 28px;
+      }
+
+      .profile-card {
+        margin-top: 24px;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .page {
+        padding: 20px 16px 48px;
+      }
+
+      section {
+        padding: 20px;
+      }
+
+      .experience-head {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .edu-header-row,
+      .edu-row {
+        grid-template-columns: 1fr;
+        text-align: left;
+      }
+
+      .edu-row div:last-child {
+        text-align: left;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="hero">
+      <h1 class="hero-title">- 个人简历 -</h1>
+      <div class="hero-intro">
+        <h2>陈汇田</h2>
+        <p style="opacity:0.5">
+         ✦ 一个对前端开发相关技术、UI设计感兴趣的本科生。
+        </p>
+        <ul class="contact-list">
+          <li><span>💬 手机</span>1999289971</li>
+          <li><span>📪 邮箱</span>2547636943@qq.com</li>
+          <li><span>📌 所在地</span>杭州</li>
+          <li><span>📝 意向</span>前端开发实习生</li>
+          <li><span>🧑‍💻 生日</span>2005.04</li>
+          <li><span>🔗 个人主页</span><a href="https://sleeping-personalwebsite.vercel.app" target="_blank" rel="noreferrer">https://sleeping-personalwebsite.vercel.app</a></li>
+        </ul>
+      </div>
+      <aside class="profile-card">
+        <img src="108.png" />
+    
+      </aside>
+    </header>
+
+    <main>
+
+      <section aria-labelledby="edu-title">
+        <header>
+          <h2 id="edu-title">· 教育经历</h2>
+        </header>
+        <div class="edu-table">
+          <div class="edu-header-row">
+            <span>学校名</span>
+            <span>专业就读情况</span>
+            <span>时间</span>
+          </div>
+          <div class="edu-row">
+            <div>福州大学（211 双一流）</div>
+            <div>软件工程 本科生在读</div>
+            <div>2023.09 - 至今</div>
+          </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="award-title">
+        <header>
+          <h2 id="award-title">· 获奖经历</h2>
+        </header>
+        <article class="card">
+          <div>中国大学生计算机设计大赛省二等奖</div>
+          <div>中国高校计算机大赛·移动应用创新赛省三等奖</div>
+          <div>海峡两岸暨港澳地区⼤学⽣计算机创新作品赛省二等奖</div>
+        </article>
+      </section>
+
+      <section aria-labelledby="experience-title">
+        <header>
+          <h2 id="experience-title">· 项目经历</h2>
+          <span class="badge">可展开查看详情</span>
+        </header>
+        <div id="projects-app">
+          <div class="demo-collapse">
+            <el-collapse v-model="activeName" accordion>
+              <el-collapse-item title="LLM智能论文管理阅读助手" name="1">
+                <div style="font-weight: bold">角色：前端+部分后端 ｜ 时间：2025.01 – 2025.03</div>
+                <div> 实现了首页基于机器学习模型的论文推荐功能；实现LLM论文智能分析功能；封装 Axios 请求模块与 JWT 登录流程；实现 PdfViewer 与 Annotator 组件，支持注释的创建/持久化/对齐；实现 Translator 与 AnalysisChart 可复用组件；构建 Pinia 数据层并优化搜索与分页性能；维护 Vite 配置与本地并行启动脚本，提升开发效率。</div>
+              </el-collapse-item>
+              <el-collapse-item title="“呼伴”助老平台" name="2">
+                <div style="font-weight: bold">角色：移动端开发 ｜ 时间：2025.04-2025.08</div>
+                <div>负责核心前端模块与组件化体系设计，包括地图定位与匹配页面、求助卡片、语音聊天、消息气泡等；使用 TypeScript 完成组件抽象与类型化，构建可复用 UI 组件（Button、Tooltip、Dropdown、Collapse、Select）并支持按需引入与主题变量；封装高性能交互逻辑（防抖/节流、请求合并、动画过渡）以优化移动端体验；</div>
+              </el-collapse-item>
+            </el-collapse>
+          </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="skills-title">
+        <header>
+          <h2 id="skills-title">· 个人技能</h2>
+        </header>
+        <div class="skills-grid">
+          <article class="skill-card language">
+            <h3>语言水平</h3>
+            <ul>
+              <li>英语 · CET-6 553</li>
+            </ul>
+          </article>
+          <article class="skill-card software">
+            <h3>软件技能</h3>
+            <ul>
+              <li>UI设计 ：Figma</li>
+              <li>前端开发</li>
+            </ul>
+          </article>
+        </div>
+      </section>
+
+      <section aria-labelledby="portfolio-title">
+        <header>
+          <h2 id="portfolio-title">· 作品展示</h2>
+        </header>
+        <p class="portfolio">
+          项目演示见个人网站，需加速：<a href="https://sleeping-personalwebsite.vercel.app" target="_blank" rel="noreferrer">https://sleeping-personalwebsite.vercel.app</a>
+        </p>
+      </section>
+    </main>
+  </div>
+
+  <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
+  <script src="https://unpkg.com/element-plus/dist/index.full.min.js"></script>
+  <script>
+    const { createApp, ref } = Vue;
+
+    createApp({
+      setup() {
+        const activeName = ref("1");
+        return { activeName };
+      },
+    })
+      .use(ElementPlus)
+      .mount("#projects-app");
+  </script>
+</body>
+</html>
+
